@@ -244,6 +244,58 @@ class Studio:
         self._job(pid, "export", "local", t0, cpu0, notes=zip_path.name)
         return zip_path
 
+    # ---------- demo comercial ----------
+    def demo(self, code: str, asset_ids: list[int] | None = None, width: int = 1600,
+             label: str = "DEMO - not for publication",
+             before_after: tuple[str, str] = ("BEFORE", "AFTER")) -> list[Path]:
+        """Antes/después en baja resolución con marca de agua para enseñar en privado."""
+        pid = self.property_id(code)
+        self._require_auth(pid)
+        edited = self.assets(code, "edited")
+        if asset_ids:
+            edited = [r for r in edited if r["id"] in set(asset_ids)]
+        if not edited:
+            raise ValueError("No hay fotos procesadas para la demo")
+        t0 = time.time()
+        out_dir = self.pdir(code) / "demo"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        paths = []
+        for r in edited[:4]:
+            orig = self.conn.execute("SELECT path FROM assets WHERE id=?", (r["parent_id"],)).fetchone()
+            before, after = load(orig["path"]), load(r["path"])
+            half = width // 2
+            h = int(after.shape[0] * half / after.shape[1])
+            pair = cv2.hconcat([cv2.resize(before, (half, h), interpolation=cv2.INTER_AREA),
+                                cv2.resize(after, (half, h), interpolation=cv2.INTER_AREA)])
+            pair = watermark(pair, label)
+            for x, text in ((12, before_after[0]), (half + 12, before_after[1])):
+                cv2.putText(pair, text, (x, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 4, cv2.LINE_AA)
+                cv2.putText(pair, text, (x, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
+            p = out_dir / f"demo_{Path(r['path']).stem}.jpg"
+            cv2.imwrite(str(p), pair, [cv2.IMWRITE_JPEG_QUALITY, 75])
+            paths.append(p)
+        self._job(pid, "demo", "local", t0, 0, notes=f"{len(paths)} imágenes")
+        return paths
+
+    # ---------- borrado si no hay interés ----------
+    def purge(self, code: str) -> int:
+        """Borra fotos y derivados del inmueble. Se conservan el registro de autorización y los trabajos."""
+        pid = self.property_id(code)
+        folder = self.pdir(code)
+        n = 0
+        if folder.exists():
+            for f in folder.rglob("*"):
+                if f.is_file():
+                    f.chmod(stat.S_IWRITE | stat.S_IREAD)
+                    n += 1
+            shutil.rmtree(folder)
+        self.conn.execute("DELETE FROM deliveries WHERE property_id=?", (pid,))
+        self.conn.execute("UPDATE assets SET parent_id=NULL WHERE property_id=?", (pid,))
+        self.conn.execute("DELETE FROM assets WHERE property_id=?", (pid,))
+        self.conn.commit()
+        self._job(pid, "purge", "local", time.time(), 0, notes=f"{n} archivos borrados")
+        return n
+
     # ---------- costes ----------
     def cost_report(self, code: str) -> dict:
         pid = self.property_id(code)
@@ -281,3 +333,15 @@ def resize_for(img, long_side: int, ratio: tuple[int, int] | None):
     if scale < 1:
         img = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
     return img
+
+
+def watermark(img, text: str):
+    """Marca de agua diagonal repetida, semitransparente."""
+    overlay = img.copy()
+    h, w = img.shape[:2]
+    step = 260
+    for y in range(-h, 2 * h, step):
+        for x in range(-w, 2 * w, step * 2):
+            cv2.putText(overlay, text, (x + (y // step) * 90, y), cv2.FONT_HERSHEY_SIMPLEX, 1.1,
+                        (255, 255, 255), 2, cv2.LINE_AA)
+    return cv2.addWeighted(overlay, 0.35, img, 0.65, 0)

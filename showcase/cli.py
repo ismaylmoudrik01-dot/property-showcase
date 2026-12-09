@@ -48,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("export", help="Generar el pack de entrega (ZIP)")
     s.add_argument("code")
 
+    s = sub.add_parser("demo", help="Demo privada: 3-4 antes/después con marca de agua")
+    s.add_argument("code"); s.add_argument("ids", nargs="*", type=int)
+
+    s = sub.add_parser("purge", help="Borrar las fotos del inmueble (p. ej. si no hay interés)")
+    s.add_argument("code"); s.add_argument("--yes", action="store_true", help="Confirmar el borrado")
+
     s = sub.add_parser("cost", help="Informe de coste del inmueble")
     s.add_argument("code")
 
@@ -92,6 +98,14 @@ def main(argv: list[str] | None = None) -> int:
             st.log_review(a.code, a.minutes, a.note)
         elif a.cmd == "export":
             print(st.export(a.code))
+        elif a.cmd == "demo":
+            for path in st.demo(a.code, a.ids or None):
+                print(path)
+        elif a.cmd == "purge":
+            if not a.yes:
+                print("Añade --yes para confirmar el borrado", file=sys.stderr)
+                return 1
+            print(f"{st.purge(a.code)} archivos borrados")
         elif a.cmd == "cost":
             print(json.dumps(st.cost_report(a.code), ensure_ascii=False, indent=2))
     except (AuthorizationError, KeyError, ValueError, PermissionError) as e:

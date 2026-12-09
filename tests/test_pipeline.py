@@ -99,3 +99,17 @@ def test_full_pack(studio, photos):
     report = studio.cost_report("P001")
     assert report["coste_api_eur"] == 0
     assert report["coste_mano_obra_eur"] == 4.0
+
+
+def test_demo_and_purge(studio, photos):
+    studio.authorize("P001", "Gestor BV", "email: acepta prueba gratis")
+    studio.import_photos("P001", photos[0].parent)
+    studio.process("P001")
+    demos = studio.demo("P001")
+    assert len(demos) == 3
+    img = cv2.imread(str(demos[0]))
+    assert img.shape[1] == 1600
+    assert studio.purge("P001") > 0
+    assert not studio.pdir("P001").exists()
+    assert studio.assets("P001") == []
+    assert studio.is_authorized(studio.property_id("P001"))

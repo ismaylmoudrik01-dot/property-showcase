@@ -3,6 +3,18 @@
 Documento de plan completo (viabilidad, herramientas, costes, legal, backlog):
 https://claude.ai/artifact/GWGfXHwibxjToEmXd679nr
 
+## Mercado y captación (2026-12-09)
+
+Mercado inicial: **Países Bajos**. Táctica: buscar a mano anuncios caros de Airbnb con fotos flojas,
+identificar al gestor fuera de Airbnb (web, KvK, LinkedIn), pedir permiso para una prueba gratis de
+3–4 fotos, enseñar la demo en privado con marca de agua y ofrecer el pack completo (fotos + vídeo).
+
+- No usar la mensajería de Airbnb para vender (sus condiciones lo prohíben) ni recorrer Airbnb con robots.
+- No editar ni enseñar fotos ajenas sin permiso (Auteurswet); nunca publicarlas.
+- Contacto: llamar a BV con número visible; email individual solo a direcciones de negocio publicadas
+  (Telecommunicatiewet 11.7.3); no llamar a particulares, eenmanszaak ni zzp sin consentimiento.
+- Si no hay interés, `python -m showcase purge <inmueble> --yes` borra sus fotos.
+
 ## Estado (2026-12-09)
 
 | Fase | Estado |
@@ -26,6 +38,8 @@ https://claude.ai/artifact/GWGfXHwibxjToEmXd679nr
 - [x] Exportación ZIP por formatos con originales y manifiesto
 - [x] Registro de tiempos, coste de API y minutos de revisión
 - [x] Interfaz de proveedores con el proveedor de pago desactivado
+- [x] Demo privada: 3–4 antes/después en baja resolución con marca de agua (`demo`)
+- [x] Borrado de las fotos de un inmueble si no hay interés (`purge`)
 
 Medido en el entorno de desarrollo (4 CPU, sin GPU) con 10 fotos de 2000×1333:
 procesado + QC 4 s; cada vídeo de 35 s unos 40 s; coste de API 0 €.
@@ -43,7 +57,7 @@ procesado + QC 4 s; cada vídeo de 35 s unos 40 s; coste de API 0 €.
 - **MVP 100 % local y gratuito**; APIs de pago solo cuando un cliente pague por un resultado que lo exija.
 - **Vídeo estándar = movimiento de cámara sobre fotos reales**; el vídeo generado por IA será un extra etiquetado.
 - **El QC automático no sustituye la revisión humana**: cada foto se aprueba a mano.
-- **Sin email en frío** (LSSI art. 21); captación por teléfono, visita, LinkedIn manual o formulario.
+- **Captación fuera de Airbnb y con permiso previo** para la demo; nada de mensajes comerciales por Airbnb.
 - **Etiquetado visible** de virtual staging y vídeo IA (Reglamento de IA, art. 50.4, desde el 2-ago-2026).
 
 ## Limitaciones conocidas

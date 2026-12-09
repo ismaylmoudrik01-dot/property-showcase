@@ -42,6 +42,8 @@ python -m showcase video P001 --format 9x16
 python -m showcase log-review P001 25    # minutos de revisión humana
 python -m showcase export P001
 python -m showcase cost P001
+python -m showcase demo P001 11 12 13    # demo privada con marca de agua (máx. 4 fotos)
+python -m showcase purge P001 --yes      # borra las fotos si el cliente no sigue adelante
 ```
 
 Para probar sin fotos reales: `python -m showcase samples carpeta_prueba` genera estancias sintéticas.
