@@ -1,0 +1,5 @@
+numpy>=2.0
+opencv-python-headless>=4.10
+pillow>=10.0
+scikit-image>=0.24
+pytest>=8.0
